@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import type { RequestedReviewer } from './requested-reviewers';
 import type { ReviewRequest } from './review-request';
 import type { ChannelRef, MemberRef } from './settings';
 import type { SlackChannel, SlackMember } from './slack';
@@ -16,6 +17,7 @@ export interface Requests {
   listChannels: { request: {}; response: SlackChannel[] };
   listMembers: { request: {}; response: SlackMember[] };
   sendReviewRequest: { request: { reviewRequest: ReviewRequest }; response: SendResult };
+  getRequestedReviewers: { request: { pullRequest: string }; response: RequestedReviewer[] };
   openSettings: { request: {}; response: null };
 }
 

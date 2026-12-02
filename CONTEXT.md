@@ -112,9 +112,13 @@ Where a Review Request is delivered: either a Slack channel (with Reviewers ment
 _Avoid_: Target, recipient
 
 **Default Channel**:
-The Slack channel the user sets in the extension's settings to be preselected as the Destination. Review Requests themselves are never remembered.
+The Slack channel the user sets in the extension's settings to be preselected as the Destination. The Destination of a Review Request is never remembered.
 _Avoid_: Last channel, recent channel
 
 **Developers**:
 The Slack workspace members the user sets in the extension's settings as the options offered on every Review Request. None is preselected: the user clicks the Developers who should be Reviewers each time, and only Developers can be picked.
 _Avoid_: Default reviewers, saved reviewers, favourite reviewers
+
+**Requested Reviewer**:
+A Reviewer who was delivered a Review Request for a pull request, remembered in the extension's local storage and marked "Requested" among the Developers when the Request Review dialog is opened again on that PR Page. Only the 20 newest (pull request, Reviewer) entries are kept; re-requesting moves an entry to the newest, and the oldest is dropped once the limit is reached. Requested Reviewers are shown, not preselected.
+_Avoid_: GitHub requested reviewers, review history
