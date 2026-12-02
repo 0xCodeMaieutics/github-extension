@@ -4,6 +4,7 @@ import { SlackIcon } from '@/components/SlackIcon';
 import { request, type SendResult } from '@/lib/messaging';
 import { postPageComment } from '@/lib/page-comment';
 import { readPullRequest, type PullRequest } from '@/lib/pull-request';
+import { pullRequestKey, type RequestedReviewer } from '@/lib/requested-reviewers';
 import { formatReviewRequest, type Destination } from '@/lib/review-request';
 import type { SlackChannel, SlackMember } from '@/lib/slack';
 
@@ -182,6 +183,20 @@ function Panel({ onClose }: { onClose: () => void }) {
   const [note, setNote] = useState('');
   const [send, setSend] = useState<Send>({ status: 'idle' });
   const [copy, setCopy] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [requested, setRequested] = useState<RequestedReviewer[]>([]);
+
+  const loadRequested = async () => {
+    if (!pullRequest) return;
+    try {
+      setRequested(await request('getRequestedReviewers', { pullRequest: pullRequestKey(pullRequest) }));
+    } catch {
+      // Showing earlier requests is a nicety; the dialog works without them.
+    }
+  };
+
+  useEffect(() => {
+    loadRequested();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -231,6 +246,7 @@ function Panel({ onClose }: { onClose: () => void }) {
     try {
       const result = await request('sendReviewRequest', { reviewRequest });
       setSend({ status: 'sent', result });
+      loadRequested();
       if (result.failures.length === 0) {
         setReviewerIds([]);
         setNote('');
@@ -321,6 +337,7 @@ function Panel({ onClose }: { onClose: () => void }) {
               <ul class="developers" aria-label="Developers">
                 {developers.map((m) => {
                   const selected = reviewerIds.includes(m.id);
+                  const requestedAt = requested.find((r) => r.reviewerId === m.id)?.requestedAt;
                   return (
                     <li key={m.id}>
                       <button
@@ -336,6 +353,11 @@ function Panel({ onClose }: { onClose: () => void }) {
                         {m.avatar && <img src={m.avatar} alt="" />}
                         <span>{m.realName}</span>
                         {m.displayName && m.displayName !== m.realName && <span class="muted">@{m.displayName}</span>}
+                        {requestedAt !== undefined && (
+                          <span class="developer__requested" title={`Requested ${new Date(requestedAt).toLocaleString()}`}>
+                            Requested
+                          </span>
+                        )}
                       </button>
                     </li>
                   );

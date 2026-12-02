@@ -251,6 +251,17 @@ img {
   border-color: var(--bgColor-accent-emphasis, #0969da);
 }
 
+.developer__requested {
+  flex: none;
+  margin-left: auto;
+  padding: 0 6px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--fgColor-success, #1a7f37);
+  border: 1px solid var(--borderColor-success-emphasis, #1a7f37);
+  border-radius: 999px;
+}
+
 .preview {
   margin: 0;
   padding: 8px 12px;
