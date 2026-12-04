@@ -236,8 +236,17 @@ function Panel({ onClose }: { onClose: () => void }) {
       setCopy('copied');
     } catch {
       setCopy('error');
+      return;
+    } finally {
+      setTimeout(() => setCopy('idle'), 2000);
     }
-    setTimeout(() => setCopy('idle'), 2000);
+    // The developer sends the copied message themselves, so mark its Reviewers as Requested now.
+    try {
+      await request('markReviewersRequested', { pullRequest: pullRequestKey(reviewRequest.pullRequest), reviewerIds });
+      await loadRequested();
+    } catch {
+      // Marking is a nicety; the copy already succeeded.
+    }
   };
 
   const submit = async () => {
