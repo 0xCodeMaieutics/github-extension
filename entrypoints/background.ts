@@ -34,15 +34,17 @@ async function sendReviewRequest(token: string, reviewRequest: ReviewRequest): P
   return { delivered: results.length - failures.length, failures };
 }
 
+async function markRequested(pullRequest: string, reviewerIds: string[]): Promise<void> {
+  if (reviewerIds.length === 0) return;
+  const list = await requestedReviewers.getValue();
+  await requestedReviewers.setValue(addRequestedReviewers(list, pullRequest, reviewerIds, Date.now()));
+}
+
 /** Remembers the Reviewers who actually got the Review Request, so the dialog can show them next time. */
 async function rememberRequestedReviewers(reviewRequest: ReviewRequest, result: SendResult): Promise<void> {
   const failed = new Set(result.failures.map((f) => f.reviewerId));
   const delivered = reviewRequest.reviewerIds.filter((id) => !failed.has(id));
-  if (delivered.length === 0) return;
-  const list = await requestedReviewers.getValue();
-  await requestedReviewers.setValue(
-    addRequestedReviewers(list, pullRequestKey(reviewRequest.pullRequest), delivered, Date.now()),
-  );
+  await markRequested(pullRequestKey(reviewRequest.pullRequest), delivered);
 }
 
 async function handle(message: RequestMessage): Promise<unknown> {
@@ -64,6 +66,9 @@ async function handle(message: RequestMessage): Promise<unknown> {
     }
     case 'getRequestedReviewers':
       return requestedReviewersFor(await requestedReviewers.getValue(), message.pullRequest);
+    case 'markReviewersRequested':
+      await markRequested(message.pullRequest, message.reviewerIds);
+      return null;
     case 'openSettings':
       await browser.tabs.create({ url: browser.runtime.getURL('/options.html#slack') });
       return null;

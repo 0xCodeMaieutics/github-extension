@@ -18,6 +18,7 @@ export interface Requests {
   listMembers: { request: {}; response: SlackMember[] };
   sendReviewRequest: { request: { reviewRequest: ReviewRequest }; response: SendResult };
   getRequestedReviewers: { request: { pullRequest: string }; response: RequestedReviewer[] };
+  markReviewersRequested: { request: { pullRequest: string; reviewerIds: string[] }; response: null };
   openSettings: { request: {}; response: null };
 }
 
