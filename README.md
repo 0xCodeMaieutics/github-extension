@@ -2,7 +2,7 @@
 
 # Github Extension
 
-A Chromium extension (Chrome, Edge, Brave, Arc) for GitHub.com pull requests with two features.
+A Chromium extension (Chrome, Edge, Brave, Arc) for GitHub.com pull requests with three features.
 
 ### File opener: jump from a diff to your editor or T3 Code
 
@@ -24,6 +24,10 @@ A Chromium extension (Chrome, Edge, Brave, Arc) for GitHub.com pull requests wit
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/bugbot-dark.png">
   <img src="docs/screenshots/bugbot.png" alt="A Cursor Bugbot issue comment on a pull request with a Copy for AI button after its Fix in Cursor and Fix in Web links" width="640">
 </picture>
+
+### Stack arrows: step through a PR stack
+
+On a pull request that's part of a GitHub stack, ‹ and › arrows sit on either side of the `1/3` stack badge. They go one PR down toward the base branch or one up toward the top, without opening the stack popup. The stack comes from GitHub's own page data, so no token is needed.
 
 ### Slack: request a review without leaving the PR
 
@@ -128,6 +132,7 @@ Layout:
 
 - `entrypoints/file-opener.content/`: file opener content script (header icons, selection affordance, mapping prompt, Bugbot button).
 - `entrypoints/slack.content/`: Request Review Button and dialog.
+- `entrypoints/stack-nav.content/` and `lib/stack.ts`: previous/next arrows beside the PR stack badge.
 - `entrypoints/options/`: tabbed settings page.
 - `entrypoints/background.ts`: Slack API calls and opening the settings.
 - `lib/file-opener/`: GitHub URL parsing, file and path detection, diff anchors, storage, `vscode://` / `zed://` URLs.
