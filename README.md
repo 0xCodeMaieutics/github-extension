@@ -29,6 +29,11 @@ A Chromium extension (Chrome, Edge, Brave, Arc) for GitHub.com pull requests wit
 
 On a pull request that's part of a GitHub stack, ‹ and › arrows sit on either side of the `1/3` stack badge. They go one PR down toward the base branch or one up toward the top, without opening the stack popup. The stack comes from GitHub's own page data, so no token is needed.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/stack-arrows-dark.png">
+  <img src="docs/screenshots/stack-arrows.png" alt="A pull request header with previous and next arrows on either side of GitHub's 1/2 stack badge; the previous arrow is greyed out because this is the bottom of the stack" width="640">
+</picture>
+
 ### Slack: request a review without leaving the PR
 
 <p align="center">
@@ -125,7 +130,7 @@ pnpm dev       # launches Chromium with the extension and reloads on change
 pnpm compile   # type-check
 pnpm test      # unit tests (Vitest + happy-dom) for the file opener
 pnpm zip       # package for the Chrome Web Store
-pnpm screenshots  # after pnpm build (and `pnpm exec playwright install chromium` once): regenerate docs/screenshots
+pnpm screenshots [section]  # after pnpm build (and `pnpm exec playwright install chromium` once): regenerate docs/screenshots (all, or one of file-opener, slack, bugbot, stack, settings)
 ```
 
 Layout:
