@@ -12,6 +12,14 @@ const CHEVRON_RIGHT =
 
 type Direction = 'previous' | 'next';
 
+/**
+ * The PR tab segment of `pathname` (`/changes`, `/files`, `/commits`, `/checks`), or '' on the conversation tab.
+ * Deeper segments such as a commit sha belong to the current PR only, so they are dropped.
+ */
+export function pullRequestTab(pathname: string): string {
+  return pathname.match(/\/pull\/\d+(\/[^/]+)/)?.[1] ?? '';
+}
+
 /** GitHub's stack badge (`1/3`) in the PR header; clicking it opens the stack popup. */
 export function findStackBadge(root: ParentNode = document): HTMLElement | null {
   return root.querySelector<HTMLElement>(
@@ -41,7 +49,13 @@ span[${STACK_ARROW_ATTRIBUTE}] { opacity: 0.35; cursor: default; }`;
   document.head.append(style);
 }
 
-function createArrow(direction: Direction, target: StackPull | null, position: number, size: number): HTMLElement {
+function createArrow(
+  direction: Direction,
+  target: StackPull | null,
+  position: number,
+  size: number,
+  tab: string,
+): HTMLElement {
   const label = direction === 'previous' ? 'Previous' : 'Next';
   const arrow = document.createElement(target ? 'a' : 'span');
   arrow.setAttribute(STACK_ARROW_ATTRIBUTE, direction);
@@ -49,7 +63,7 @@ function createArrow(direction: Direction, target: StackPull | null, position: n
     direction === 'previous' ? CHEVRON_LEFT : CHEVRON_RIGHT
   }"></path></svg>`;
   if (target && arrow instanceof HTMLAnchorElement) {
-    arrow.href = target.url;
+    arrow.href = `${target.url}${tab}`;
     arrow.title = `${label} in stack (${position}/${size}): #${target.number} ${target.title}`;
     arrow.setAttribute('aria-label', `${label} pull request in stack: #${target.number} ${target.title}`);
   } else {
@@ -59,12 +73,15 @@ function createArrow(direction: Direction, target: StackPull | null, position: n
   return arrow;
 }
 
-function keyOf(neighbours: StackNeighbours): string {
-  return `${neighbours.previous?.url ?? ''}|${neighbours.next?.url ?? ''}`;
+function keyOf(neighbours: StackNeighbours, tab: string): string {
+  return `${neighbours.previous?.url ?? ''}|${neighbours.next?.url ?? ''}|${tab}`;
 }
 
-/** Puts previous/next arrows on either side of the stack badge, or removes them when `neighbours` is null. */
-export function syncStackArrows(badge: HTMLElement, neighbours: StackNeighbours | null): void {
+/**
+ * Puts previous/next arrows on either side of the stack badge, or removes them when `neighbours` is null.
+ * `tab` (see `pullRequestTab`) is appended to the targets so the arrows stay on the same PR tab.
+ */
+export function syncStackArrows(badge: HTMLElement, neighbours: StackNeighbours | null, tab = ''): void {
   const parent = badge.parentElement;
   if (!parent) return;
   const existing = parent.querySelectorAll(`[${STACK_ARROW_ATTRIBUTE}]`);
@@ -72,13 +89,13 @@ export function syncStackArrows(badge: HTMLElement, neighbours: StackNeighbours 
     existing.forEach((arrow) => arrow.remove());
     return;
   }
-  const key = keyOf(neighbours);
+  const key = keyOf(neighbours, tab);
   if (existing.length === 2 && parent.getAttribute(TARGETS_ATTRIBUTE) === key) return;
 
   existing.forEach((arrow) => arrow.remove());
   installStyle();
   parent.setAttribute(TARGETS_ATTRIBUTE, key);
   Object.assign(parent.style, { display: 'inline-flex', alignItems: 'center', gap: '2px' });
-  badge.before(createArrow('previous', neighbours.previous, neighbours.position - 1, neighbours.size));
-  badge.after(createArrow('next', neighbours.next, neighbours.position + 1, neighbours.size));
+  badge.before(createArrow('previous', neighbours.previous, neighbours.position - 1, neighbours.size, tab));
+  badge.after(createArrow('next', neighbours.next, neighbours.position + 1, neighbours.size, tab));
 }

@@ -1,7 +1,7 @@
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { parsePullRequestPage } from '@/lib/file-opener/github';
 import { readStackPulls, stackNeighbours, type StackNeighbours, type StackPull } from '@/lib/stack';
-import { findStackBadge, readBadgePosition, STACK_ARROW_ATTRIBUTE, syncStackArrows } from './arrows';
+import { findStackBadge, pullRequestTab, readBadgePosition, STACK_ARROW_ATTRIBUTE, syncStackArrows } from './arrows';
 
 /** Fresh stacks fetched for PRs reached by in-app navigation, keyed by PR path. */
 const fetchedStacks = new Map<string, Promise<StackPull[] | null>>();
@@ -50,7 +50,8 @@ async function scan(): Promise<void> {
   if (!badge || !pullRequest) return;
 
   const path = `/${pullRequest.owner}/${pullRequest.name}/pull/${pullRequest.number}`;
-  const resolvedKey = `${path}|${badge.textContent?.trim() ?? ''}`;
+  const tab = pullRequestTab(location.pathname);
+  const resolvedKey = `${path}${tab}|${badge.textContent?.trim() ?? ''}`;
   if (badge.getAttribute(RESOLVED_ATTRIBUTE) === resolvedKey) {
     // Rebuild only if GitHub re-rendered the header and dropped the arrows; a stack we can't read stays unread.
     const hasArrows = badge.parentElement?.querySelector(`[${STACK_ARROW_ATTRIBUTE}]`);
@@ -61,7 +62,7 @@ async function scan(): Promise<void> {
   const neighbours = await resolveNeighbours(pullRequest.number, path, badge);
   // A newer scan (e.g. after navigating to another PR) owns the badge now.
   if (run !== generation || !badge.isConnected) return;
-  syncStackArrows(badge, neighbours);
+  syncStackArrows(badge, neighbours, tab);
   badge.setAttribute(RESOLVED_ATTRIBUTE, resolvedKey);
   badge.toggleAttribute(UNREADABLE_ATTRIBUTE, !neighbours);
 }

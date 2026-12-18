@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { findStackBadge, readBadgePosition, STACK_ARROW_ATTRIBUTE, syncStackArrows } from '../entrypoints/stack-nav.content/arrows';
+import { findStackBadge, pullRequestTab, readBadgePosition, STACK_ARROW_ATTRIBUTE, syncStackArrows } from '../entrypoints/stack-nav.content/arrows';
 import { readStackPulls, stackNeighbours, type StackPull } from '../lib/stack';
 
 const pull = (number: number, title = `PR ${number}`) => ({
@@ -96,6 +96,25 @@ describe('syncStackArrows', () => {
     expect(previous.getAttribute('href')).toBe('/acme/web/pull/1');
     expect(next.getAttribute(STACK_ARROW_ATTRIBUTE)).toBe('next');
     expect(next.getAttribute('href')).toBe('/acme/web/pull/3');
+  });
+
+  it('keeps the current PR tab in the links', () => {
+    document.body.innerHTML = BADGE;
+    const badge = findStackBadge()!;
+    syncStackArrows(badge, stackNeighbours(STACK, 2), '/changes');
+    expect(badge.previousElementSibling?.getAttribute('href')).toBe('/acme/web/pull/1/changes');
+    expect(badge.nextElementSibling?.getAttribute('href')).toBe('/acme/web/pull/3/changes');
+
+    syncStackArrows(badge, stackNeighbours(STACK, 2), '/commits');
+    expect(badge.previousElementSibling?.getAttribute('href')).toBe('/acme/web/pull/1/commits');
+  });
+
+  it('reads the PR tab from the path, dropping deeper segments', () => {
+    expect(pullRequestTab('/acme/web/pull/3')).toBe('');
+    expect(pullRequestTab('/acme/web/pull/3/')).toBe('');
+    expect(pullRequestTab('/acme/web/pull/3/changes')).toBe('/changes');
+    expect(pullRequestTab('/acme/web/pull/3/files')).toBe('/files');
+    expect(pullRequestTab('/acme/web/pull/3/commits/abc123')).toBe('/commits');
   });
 
   it('disables the arrow past either end', () => {
